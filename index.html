@@ -128,6 +128,32 @@ button:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-vis
 .unit:hover{border-color:var(--ac)}
 .node{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:22px;background:var(--ac);color:var(--ac-ink);box-shadow:0 5px 0 var(--ac-deep)}
 .unit.done .node{background:var(--gold);color:#3A2A00;box-shadow:0 5px 0 #B07B00}
+
+/* cartas */
+:root[data-course="poker"],.course[data-c="poker"]{--ac:#B07AA1}
+:root[data-course="sol"],.course[data-c="sol"]{--ac:#E39A8B}
+.pk{position:absolute;display:block;width:var(--cw,46px);aspect-ratio:5/7;border-radius:calc(var(--cw,46px)*.13);background:#FFFEFB;border:1px solid #D9D3C3;box-shadow:0 1px 2px rgba(60,45,20,.2);font-family:var(--display);box-sizing:border-box;padding:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.pk.r{color:#D4506A}.pk.k{color:#2C2A26}
+.pk .pr{position:absolute;left:9%;top:3%;font-style:normal;font-weight:800;font-size:calc(var(--cw,46px)*.32);line-height:1.1}
+.pk .ps{position:absolute;left:10%;top:calc(var(--cw,46px)*.40);width:calc(var(--cw,46px)*.26);height:calc(var(--cw,46px)*.26)}
+.pk .pb{position:absolute;right:9%;bottom:7%;width:calc(var(--cw,46px)*.52);height:calc(var(--cw,46px)*.52)}
+.pk.dn{background:repeating-linear-gradient(45deg,var(--ac) 0 5px,var(--ac-deep) 5px 10px);box-shadow:inset 0 0 0 3px #FFFEFB,0 1px 2px rgba(60,45,20,.2)}
+.pk.hl{outline:3px solid #F3CF4A;outline-offset:-1px;animation:pkpulse .7s ease-in-out infinite alternate}
+@keyframes pkpulse{to{outline-color:#E8A93B}}
+.hand{display:flex;gap:18px;flex-wrap:wrap;margin:4px 0}
+.hand small{display:block;color:var(--muted);font-weight:700;margin-bottom:4px}
+.hand .cards{display:flex;gap:6px}
+.hand .pk{position:relative;flex:none}
+.sol-board{position:relative;width:100%;--cw:48px;touch-action:none}
+.slot{position:absolute;width:var(--cw);aspect-ratio:5/7;border-radius:calc(var(--cw)*.13);background:var(--sunk);border:2px dashed var(--line);box-sizing:border-box;display:grid;place-items:center;color:var(--muted);font:800 calc(var(--cw)*.4) var(--display)}
+.slot.hl{border-color:#E8A93B;background:#FBEFC8}
+.sol-ghost{display:block;width:var(--cw);filter:drop-shadow(0 6px 8px rgba(40,30,10,.3))}
+.sstat{font:700 13px var(--body);color:var(--muted);font-variant-numeric:tabular-nums}
+.endstats{display:flex;gap:12px;justify-content:center}
+.endstats div{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px 16px;display:grid;gap:2px}
+.endstats b{font:800 22px var(--display)}.endstats small{color:var(--muted)}
+.sol .gbtns{justify-content:center}
+.sol .gbtns .btn:disabled{opacity:.45}
 .seg.sub{margin-bottom:12px}
 .wcard{display:grid;gap:8px;padding:16px;border-radius:22px;background:var(--ac-soft);border:1px solid var(--line);margin-bottom:12px}
 .wcard .ww{font:800 28px var(--display)}
@@ -1066,6 +1092,401 @@ const WORDBANK = [
 ['scar','cicatriz','He has a scar on his arm.'],
 ['crawl','rastejar, engatinhar','The baby started to crawl.']
 ];
+const POKER = {id:'poker', name:'Poker', badge:'♠', items:true, hello:'Vamos aprender Texas Hold\'em? Só com fichas de mentira e muita matemática.', units:[
+ {id:'k1', title:'Como funciona uma mão', desc:'Cartas, rodadas e ações', items:[
+  {q:'No Texas Hold\'em, quantas cartas fechadas cada jogador recebe?', a:'2', o:['3','5','7'], e:'Cada jogador recebe 2 cartas fechadas (hole cards) e as 5 cartas comunitárias ficam abertas na mesa.'},
+  {q:'Quantas cartas comunitárias existem no total?', a:'5', o:['3','4','7'], e:'São 3 no flop, 1 no turn e 1 no river.'},
+  {q:'Monte as etapas de uma mão na ordem.', lines:['Blinds e distribuição das 2 cartas','Pré-flop: primeira rodada de apostas','Flop: 3 cartas comunitárias e apostas','Turn: a 4ª carta e apostas','River: a 5ª carta e a última rodada','Showdown: quem sobrou mostra as cartas'], e:'São 4 rodadas de apostas: pré-flop, flop, turn e river. Se todos desistirem menos um, ele leva o pot sem mostrar as cartas.'},
+  {q:'Como se forma a mão final de um jogador?', a:'As 5 melhores cartas entre as 7 disponíveis (2 suas e 5 da mesa)', o:['Obrigatoriamente suas 2 cartas e 3 da mesa','Só suas 2 cartas','Só as 5 cartas da mesa, sempre'], e:'Você pode usar as duas, uma ou nenhuma das suas cartas. Se a melhor mão está na mesa, você "joga a mesa".'},
+  {q:'Quem paga os blinds?', a:'Os dois jogadores à esquerda do botão: small blind e big blind', o:['Todos os jogadores, igualmente','Só o dealer','O jogador que ganhou a mão anterior'], e:'Os blinds são apostas obrigatórias que criam um pot inicial. O botão avança um lugar no sentido horário a cada mão.'},
+  {q:'O que significa "check"?', a:'Passar a vez sem apostar, quando não há aposta a pagar', o:['Pagar a aposta do adversário','Desistir da mão','Apostar tudo'], e:'Só dá para dar check se ninguém apostou antes naquela rodada.'},
+  {q:'Qual a diferença entre "call" e "raise"?', a:'Call paga a aposta atual; raise aumenta o valor da aposta', o:['Call aumenta; raise paga','Os dois significam desistir','Call é passar a vez; raise é mostrar as cartas'], e:'Fold é desistir da mão. Quem dá fold perde o que já colocou no pot.'},
+  {q:'O que acontece quando todos desistem (fold) e sobra um jogador?', a:'Ele leva o pot sem precisar mostrar as cartas', o:['Ele precisa mostrar as cartas','O pot é dividido entre todos','A mão é refeita'], e:'Mostrar é opcional nesse caso. O showdown só acontece quando 2 ou mais jogadores chegam até o fim.'}]},
+ {id:'k2', title:'Ranking das mãos', desc:'Qual mão vence qual', items:[
+  {q:'Coloque as mãos da mais forte para a mais fraca.', lines:['Straight flush','Quadra','Full house','Flush','Sequência','Trinca','Dois pares','Par','Carta alta'], e:'O royal flush (10-J-Q-K-A do mesmo naipe) é só o straight flush mais alto.'},
+  {q:'Qual é a melhor mão de 5 cartas aqui?', cards:{hole:'9h9c', board:'9dKs4c2h7s'}, a:'Trinca de noves', o:['Par de noves','Full house','Dois pares'], e:'Três noves e as cartas K e 7 de kicker. Não há outra combinação.'},
+  {q:'Qual é a melhor mão de 5 cartas aqui?', cards:{hole:'Ah5h', board:'2h9hKh3cJs'}, a:'Flush de copas', o:['Sequência','Par','Carta alta'], e:'Você tem 5 copas: A, K, 9, 5 e 2. Cinco cartas do mesmo naipe formam um flush.'},
+  {q:'Qual é a melhor mão de 5 cartas aqui?', cards:{hole:'8s9d', board:'5c6h7sKd2c'}, a:'Sequência (5-6-7-8-9)', o:['Carta alta','Par de noves','Flush'], e:'Cinco valores seguidos formam uma sequência (straight), mesmo de naipes diferentes.'},
+  {q:'Qual é a melhor mão de 5 cartas aqui?', cards:{hole:'KsKd', board:'Kc4h4s9d2c'}, a:'Full house (reis cheios de quatros)', o:['Trinca de reis','Dois pares','Quadra'], e:'Trinca de reis mais um par de quatros é full house.'},
+  {q:'Qual é a melhor mão de 5 cartas aqui?', cards:{hole:'AdQc', board:'As8h8d3c5s'}, a:'Dois pares (ases e oitos) com dama de kicker', o:['Par de ases','Trinca de oitos','Full house'], e:'Pares de ases e oitos, e a dama é a melhor carta restante (kicker).'},
+  {q:'A♠ K♦ contra A♣ Q♦, mesa A♥ 7♠ 2♣ 9♦ 4♥. Quem ganha?', cards:{board:'Ah7s2c9d4h'}, a:'A♠ K♦, que tem o kicker maior', o:['A♣ Q♦','Empate','Ninguém, é par da mesa'], e:'Os dois têm par de ases. O desempate é a carta mais alta fora do par: rei contra dama.'},
+  {q:'Qual é a melhor mão aqui?', cards:{hole:'Ac2d', board:'3s4h5cKdKc'}, a:'Sequência A-2-3-4-5, a menor possível', o:['Par de reis','Carta alta','Não há sequência, o ás não vale 1'], e:'O ás pode valer 1 na sequência A-2-3-4-5 (a "roda"). Ela vence um par de reis.'},
+  {q:'Quem vence: full house 3-3-3-K-K ou 8-8-8-2-2?', a:'8-8-8-2-2, pois a trinca maior decide', o:['3-3-3-K-K, pois tem pares maiores','Empate','Depende dos naipes'], e:'Em full house compara-se primeiro a trinca; só se empatar olha-se o par.'},
+  {q:'Flush ou sequência: qual é mais forte?', a:'Flush', o:['Sequência','São iguais','Depende do naipe'], e:'Flush é mais raro que sequência, por isso vale mais.'},
+  {q:'A mesa tem A♠ K♠ Q♠ J♠ 10♠. Você tem 2♦ 3♦ e o adversário 4♣ 5♣. Resultado?', cards:{hole:'2d3d', board:'AsKsQsJsTs'}, a:'Empate: os dois jogam o royal flush da mesa', o:['Você vence','O adversário vence','Quem tem as cartas maiores vence'], e:'Suas cartas não melhoram a melhor mão possível, então o pot é dividido.'},
+  {q:'Os naipes têm valor diferente no poker?', a:'Não, todos os naipes valem igual', o:['Sim, espadas valem mais','Sim, copas valem mais','Só no desempate'], e:'Naipe só importa para formar flush. Dois flushes comparam-se pela carta mais alta.'}]},
+ {id:'k3', title:'Posições na mesa', desc:'Quem age quando, e por que importa', items:[
+  {q:'Qual é a melhor posição depois do flop?', a:'O botão (dealer), que age por último', o:['O small blind','O big blind','O primeiro jogador à esquerda do botão'], e:'Agir por último permite ver o que todos fizeram antes de você decidir.'},
+  {q:'Por que agir por último é uma vantagem?', a:'Você tem mais informação antes de tomar a decisão', o:['Você recebe cartas melhores','Você paga menos blinds','Você pode ver as cartas dos outros'], e:'A informação sobre as ações dos outros vale muito em poker.'},
+  {q:'Quem age primeiro no pré-flop numa mesa cheia?', a:'O jogador à esquerda do big blind (UTG)', o:['O small blind','O botão','O big blind'], e:'No pré-flop os blinds agem por último, porque já colocaram dinheiro no pot.'},
+  {q:'Depois do flop, quem age primeiro?', a:'O primeiro jogador ativo à esquerda do botão (em geral o small blind)', o:['O botão','O UTG','Quem tem a melhor mão'], e:'Por isso o small blind joga "sem posição" depois do flop, uma desvantagem.'},
+  {q:'Coloque as posições de uma mesa de 6 jogadores na ordem de ação do pré-flop.', lines:['UTG','Hijack','Cutoff','Botão','Small blind','Big blind'], e:'Depois do flop a ordem recomeça no small blind e termina no botão.'},
+  {q:'Em quais posições você pode jogar mais mãos?', a:'Cutoff e botão', o:['UTG','Small blind','Todas, igualmente'], e:'Em posição tardia, menos gente age depois de você e você tem mais informação.'},
+  {q:'Por que jogar menos mãos nas primeiras posições?', a:'Muita gente ainda vai agir depois de você e alguém pode ter uma mão forte', o:['Porque as cartas são piores','Porque a regra proíbe','Porque o dealer vê suas cartas'], e:'Quanto mais jogadores atrás, maior a chance de enfrentar uma mão forte.'},
+  {q:'O que são os "blinds"?', a:'Apostas obrigatórias que começam o pot', o:['As cartas viradas para baixo','Os jogadores que usam óculos escuros','Uma regra de desempate'], e:'Sem blinds ninguém precisaria apostar e todo mundo esperaria só por mãos fortes.'}]},
+ {id:'k4', title:'Mãos iniciais', desc:'Quais jogar e quando descartar', items:[
+  {q:'Qual é a melhor mão inicial?', cards:{hole:'AsAd'}, a:'Par de ases (A-A)', o:['Rei e dama do mesmo naipe','Par de dois','Ás e rei de naipes diferentes'], e:'É a mão com maior chance de vencer antes do showdown. Ela chega em cerca de 1 a cada 221 mãos.'},
+  {q:'Com que frequência você recebe um par de ases?', a:'Cerca de 1 vez a cada 221 mãos (0,45%)', o:['1 a cada 50 mãos','1 a cada 10 mãos','1 a cada 1.000 mãos'], e:'Qualquer par de bolso específico chega a 1 em 221. Algum par, de qualquer valor, chega a 1 em 17.'},
+  {q:'O que significa A♠ K♠ ser "suited"?', cards:{hole:'AsKs'}, a:'As duas cartas são do mesmo naipe', o:['As duas cartas são seguidas','As duas cartas são pares','As duas cartas são de cores diferentes'], e:'Suited dá chance de formar flush e aumenta o valor da mão em alguns pontos percentuais.'},
+  {q:'O que é um par de bolso (pocket pair)?', a:'Duas cartas de mesmo valor na sua mão', o:['Um par formado só com a mesa','Duas cartas do mesmo naipe','Duas cartas seguidas'], e:'Pares de bolso são fortes porque já nascem como par. Podem virar trinca (set) no flop.'},
+  {q:'Você está em UTG com 7♣ 2♦. O que fazer?', cards:{hole:'7c2d'}, a:'Dar fold', o:['Aumentar','Pagar a big blind','Apostar tudo'], e:'Cartas baixas, desconectadas e de naipes diferentes têm pouco valor, ainda mais em posição ruim.'},
+  {q:'Todos desistiram até o botão. Você tem K♥ Q♥. O que fazer?', cards:{hole:'KhQh'}, a:'Aumentar (abrir o pot)', o:['Dar fold','Só pagar a big blind (limp)','Esperar e ver o flop de graça'], e:'Mão forte e em posição tardia: aumentar é a jogada padrão, para ganhar os blinds ou jogar com iniciativa.'},
+  {q:'Tamanho comum para abrir (raise) pré-flop?', a:'De 2 a 3 big blinds, variando conforme a mesa', o:['Exatamente 10 big blinds','Metade de uma big blind','Sempre all-in'], e:'Isso é uma regra prática. Mesas ao vivo costumam usar valores maiores que as online.'},
+  {q:'O que é "limp"?', a:'Pagar só a big blind sem aumentar', o:['Aumentar muito','Desistir antes das cartas','Mostrar as cartas'], e:'É considerado fraco em geral: você paga para ver o flop e não tem iniciativa.'},
+  {q:'O que é um "3-bet" pré-flop?', a:'Um re-raise sobre a abertura', o:['A terceira rodada de apostas','Apostar 3 big blinds','Pagar três vezes'], e:'A big blind conta como a primeira aposta (1-bet), a abertura é a 2-bet e o re-raise é a 3-bet.'}]},
+ {id:'k5', title:'Outs e probabilidades', desc:'Contar cartas que melhoram sua mão', items:[
+  {q:'O que é um "out"?', a:'Uma carta que ainda pode sair e melhora sua mão para a que você quer', o:['Uma carta que já saiu','Um jogador eliminado','Uma aposta pequena'], e:'Contar outs mostra a chance de completar sua mão.'},
+  {q:'Você tem 4♥ 5♥ e o flop é 9♥ K♥ 2♣. Quantos outs para o flush?', cards:{hole:'4h5h', board:'9hKh2c'}, n:9, e:'Há 13 copas no baralho e você já vê 4 (duas suas e duas da mesa). Restam 9.'},
+  {q:'Quantas cartas desconhecidas restam no baralho depois do flop, do seu ponto de vista?', n:47, e:'52 cartas menos as 2 suas e as 3 do flop são 47.'},
+  {q:'Quantos outs tem um "gutshot" (sequência com buraco no meio)?', a:'4', o:['8','2','9'], e:'Só 4 cartas completam: as 4 do valor que falta. Por exemplo, com 5-6-8-9, qualquer um dos quatro 7.'},
+  {q:'Quantos outs tem uma sequência aberta (8-9-10-J, por exemplo)?', a:'8', o:['4','9','12'], e:'Você completa com qualquer 7 ou qualquer dama: 4 + 4 = 8 outs.'},
+  {q:'Com 9 outs no flop, qual é a chance aproximada de acertar até o river (regra do 4)?', a:'Cerca de 36%', o:['Cerca de 18%','Cerca de 9%','Cerca de 50%'], e:'Regra do 4: outs × 4 no flop, para duas cartas a vir. O valor exato é cerca de 35%.'},
+  {q:'Com 9 outs, qual é a chance aproximada só na próxima carta (regra do 2)?', a:'Cerca de 18%', o:['Cerca de 36%','Cerca de 9%','Cerca de 50%'], e:'Regra do 2: outs × 2 para uma carta. O valor exato é 9 em 47, cerca de 19%.'},
+  {q:'Você tem 9♥ 8♥ e o flop é 7♥ 6♣ 2♥. Quantos outs no total (flush e sequência)?', cards:{hole:'9h8h', board:'7h6c2h'}, n:15, e:'Flush: 9 copas. Sequência aberta: 4 dez + 4 cincos = 8. As duas copas 10♥ e 5♥ aparecem nas duas contas, então 9 + 8 − 2 = 15.'},
+  {q:'Você tem dois overcards, A-K, num flop baixo sem relação (como 9-5-2). Quantos outs para par de ases ou reis?', a:'6', o:['3','8','12'], e:'Três ases e três reis. Mas isso só ajuda se o par vencer o adversário.'},
+  {q:'Qual a chance de achar uma trinca (set) no flop com um par de bolso?', a:'Cerca de 12%', o:['Cerca de 50%','Cerca de 30%','Cerca de 2%'], e:'Cerca de 1 em 8,5 vezes. Por isso pares pequenos valem pelo "valor escondido" quando o set aparece.'}]},
+ {id:'k6', title:'Pot odds e valor esperado', desc:'Quando vale pagar uma aposta', items:[
+  {q:'Qual é a fórmula das pot odds, em porcentagem?', a:'Valor a pagar ÷ (pot final depois do seu call)', o:['Valor a pagar ÷ valor do pot antes','Pot ÷ valor a pagar','Sua aposta × 2'], e:'Isso diz a chance mínima de vitória para o call não dar prejuízo a longo prazo.'},
+  {q:'O pot tem 100 e o adversário aposta 50. Quanto de equity você precisa para pagar? (em %)', n:25, e:'Você paga 50 para um pot final de 100 + 50 + 50 = 200. 50 ÷ 200 = 25%.'},
+  {q:'O pot tem 150 e o adversário aposta 50. De quantos % de equity você precisa?', n:20, e:'Pot final: 150 + 50 + 50 = 250. 50 ÷ 250 = 20%.'},
+  {q:'Pot odds de 3 para 1 pedem que porcentagem de equity?', a:'25%', o:['33%','75%','3%'], e:'3 para 1 quer dizer 1 vitória a cada 4 tentativas: 1 ÷ 4 = 25%.'},
+  {q:'Pot de 120, o adversário aposta 30 e você tem um flush draw no turn (cerca de 19%). O que a matemática diz?', cards:{hole:'4h5h', board:'9hKh2c7s'}, a:'Pagar: 19% é maior que os 16,7% exigidos', o:['Desistir: 19% é pouco','É indiferente','Aumentar sempre'], e:'Você paga 30 para um pot final de 180: 30 ÷ 180 = 16,7%. Sua chance é maior que isso.'},
+  {q:'Você tem 20% de chance e as pot odds pedem 25%. Qual é a decisão matemática?', a:'Desistir, a menos que haja boas implied odds', o:['Pagar sempre','Aumentar','Apostar tudo'], e:'Sem implied odds, pagar nesse preço perde dinheiro a longo prazo.'},
+  {q:'O que são implied odds?', a:'O que você espera ganhar a mais do adversário se acertar a sua mão', o:['O valor do pot inicial','As odds de a mão ser sorteada','Uma regra da casa'], e:'Elas fazem pagar valer a pena mesmo com pot odds ruins, quando o adversário paga muito se você completar.'},
+  {q:'Você ganha 100 em 30% das vezes e perde 40 nas outras 70%. Qual é o valor esperado (EV)?', n:2, e:'EV = 0,30 × 100 − 0,70 × 40 = 30 − 28 = +2.'},
+  {q:'O que é "EV positivo"?', a:'Uma decisão que dá lucro em média, se repetida muitas vezes', o:['Uma decisão que sempre ganha','Uma mão com cartas altas','Uma aposta grande'], e:'Mesmo decisões com EV positivo perdem muitas vezes. A sorte domina no curto prazo.'}]},
+ {id:'k7', title:'Apostas e blefe', desc:'Valor, blefe e leitura do jogo', items:[
+  {q:'O que é uma aposta por valor?', a:'Apostar querendo que mãos piores paguem', o:['Apostar para o adversário desistir','Apostar sem olhar as cartas','Apostar só com o nuts'], e:'Se só mãos melhores pagam, a aposta provavelmente não é por valor.'},
+  {q:'O que é um blefe?', a:'Apostar com uma mão que provavelmente perde, para fazer melhores desistirem', o:['Mostrar as cartas ao adversário','Pagar uma aposta com mão forte','Dar check'], e:'Um blefe só funciona se o adversário puder desistir de uma mão melhor.'},
+  {q:'O que é "fold equity"?', a:'A chance de o adversário desistir quando você aposta', o:['O valor das fichas que você desistiu','O pot inicial','O tamanho do stack'], e:'Ela soma à chance de você vencer no showdown e torna blefes e semi-blefes lucrativos.'},
+  {q:'O que é um semi-blefe?', a:'Apostar com uma mão que ainda pode melhorar, como um flush draw', o:['Um blefe com a mão mais forte','Apostar metade do pot sempre','Um blefe sem nenhuma chance de melhorar'], e:'Você ganha de duas formas: se o adversário desistir ou se completar a mão.'},
+  {q:'Num pot de 100 você aposta 50 num blefe puro. Quantas vezes ele precisa funcionar para empatar no EV?', a:'1 a cada 3 vezes (33%)', o:['1 a cada 10','Metade das vezes','Nunca'], e:'Você arrisca 50 para ganhar 100: 50 ÷ (100 + 50) = 33%.'},
+  {q:'Qual mesa é mais "molhada" (muitos draws possíveis)?', a:'J♥ 10♥ 9♠', o:['K♠ 7♦ 2♣','A♠ 8♦ 3♣','K♥ K♠ 4♦'], e:'Cartas altas e conectadas, de mesmo naipe, criam sequências e flushes. A mesa K-7-2 é "seca".'},
+  {q:'O que é uma "c-bet"?', a:'A aposta de continuação do jogador que abriu o pré-flop', o:['Uma aposta de cinco fichas','A aposta do big blind','Um check-raise'], e:'Quem tinha a iniciativa continua apostando no flop, tenha acertado a mesa ou não.'},
+  {q:'O que é um jogador "tight"?', a:'Joga poucas mãos, só as mais fortes', o:['Joga muitas mãos','Só aposta all-in','Nunca desiste'], e:'O oposto é o "loose". Já "passivo" e "agressivo" falam de como ele aposta, não de quantas mãos joga.'},
+  {q:'Qual é o problema de blefar demais contra quem paga sempre?', a:'Ele paga seus blefes e você perde dinheiro', o:['Nenhum, blefe sempre funciona','O dealer vê','O blefe é proibido'], e:'Contra quem quase nunca desiste, aposte por valor. Blefe contra quem desiste.'}]},
+ {id:'k8', title:'Mãos de prática', desc:'Situações reais para decidir', items:[
+  {q:'Pré-flop, UTG, você tem A-A. O que fazer?', cards:{hole:'AsAd'}, a:'Aumentar (raise)', o:['Dar fold','Só pagar a big blind','Dar check'], e:'Sua mão é a melhor possível. Aumente para construir o pot.'},
+  {q:'Flop: você tem K♠ K♦ e a mesa é K♣ 8♥ 3♠. Qual é a sua mão?', cards:{hole:'KsKd', board:'Kc8h3s'}, a:'Trinca de reis (set)', o:['Par de reis','Dois pares','Full house'], e:'Um par de bolso que vira trinca no flop é muito forte e bem escondido.'},
+  {q:'Mesa 7♥ 8♥ 9♣ 10♠ 2♦. Você tem J♣ Q♦. Qual é a sua melhor mão?', cards:{hole:'JcQd', board:'7h8h9c10s2d'}, a:'Sequência até a dama (8-9-10-J-Q)', o:['Sequência até o valete (7-8-9-10-J)','Carta alta','Par de dez'], e:'Você tem duas sequências possíveis, 7 a J e 8 a Q. Vale a mais alta, a de 8 a dama.'},
+  {q:'Turn: você tem A♥ J♥, a mesa é K♥ 7♥ 2♣ 5♠. Você tem flush draw. Quantos outs de flush?', cards:{hole:'AhJh', board:'Kh7h2c5s'}, n:9, e:'13 copas − 4 que você vê (A♥, J♥, K♥, 7♥) = 9.'},
+  {q:'River: sua mão é só par de dois e o adversário aposta forte, três vezes o pot. Sem outra informação, o que costuma ser mais sensato?', a:'Dar fold: sua mão é fraca e a aposta é grande', o:['Pagar sempre','Aumentar tudo','Mostrar a mão'], e:'Apostas grandes no river costumam representar mãos fortes. O preço também pede muita equity.'},
+  {q:'Você tem 8♣ 8♦ no botão, e o jogador à sua frente abre com 3 big blinds. Qual jogada é mais usada?', cards:{hole:'8c8d'}, a:'Pagar (call) ou fazer 3-bet, conforme a leitura da mesa', o:['Dar fold sempre','Apostar tudo sempre','Dar check'], e:'Pares médios em posição vão bem para ver o flop e buscar um set. Contra abertura de UTG, dar call costuma ser seguro.'}]},
+ {id:'k9', title:'Disciplina e jogo responsável', desc:'Controle emocional e limites', items:[
+  {q:'O que é "tilt"?', a:'Perder o controle emocional e jogar pior depois de uma sequência ruim', o:['Uma posição na mesa','Um tipo de aposta','Uma regra de desempate'], e:'Tilt custa mais caro que erros técnicos. Pausar é a melhor resposta.'},
+  {q:'O que é variância?', a:'A parte da sorte que faz bons resultados e maus resultados alternarem, mesmo jogando certo', o:['O tamanho da mesa','A habilidade do adversário','O número de jogadores'], e:'No curto prazo, quem joga bem perde muitas vezes. Uma sessão não prova nada.'},
+  {q:'O que é "banca" (bankroll)?', a:'O dinheiro separado só para jogar, que você pode perder sem afetar suas contas', o:['O dinheiro do pot','Seu salário inteiro','As fichas do adversário'], e:'Uma regra prática comum é ter vários buy-ins de reserva para o limite em que joga. Quanto maior a reserva, menos o risco de quebrar por azar.'},
+  {q:'Depois de uma sequência de perdas, o mais saudável é…', a:'Parar a sessão e voltar depois', o:['Aumentar as apostas para recuperar','Jogar mais rápido','Emprestar dinheiro para continuar'], e:'Tentar recuperar perdas aumenta o risco e leva a decisões ruins.'},
+  {q:'Qual destes é um sinal de alerta de jogo problemático?', a:'Jogar para recuperar perdas ou esconder quanto gasta', o:['Parar quando atinge o limite','Jogar por diversão com dinheiro separado','Fazer pausas regulares'], e:'Se isso acontecer, procure um profissional de saúde ou um grupo de apoio. Pedir ajuda cedo ajuda muito.'},
+  {q:'Qual é um limite saudável?', a:'Decidir antes quanto pode perder e parar quando chegar nele', o:['Decidir durante a sessão','Usar o dinheiro das contas','Não ter limite'], e:'Definir antes evita decidir no calor da emoção.'},
+  {q:'Poker é só sorte ou só habilidade?', a:'Os dois: habilidade pesa no longo prazo e a sorte no curto prazo', o:['Só sorte','Só habilidade','Só blefe'], e:'Por isso é possível aprender e melhorar, e também por isso resultados de poucas mãos enganam.'}]}
+]};
+// ---------- cartas (compartilhadas por Poker e Paciência) ----------
+const RANKS = 'A23456789TJQK', SUITS = 'shdc';
+const SUIT_P = {
+  s:'M12 2C12 2 3 9 3 14a4.500 4.500 0 0 0 8 2.500C10.500 19 9.500 20.500 8 22H16C14.500 20.500 13.500 19 13 16.500A4.500 4.500 0 0 0 21 14C21 9 12 2 12 2z',
+  h:'M12 21C5 15 2 11.500 2 8a5 5 0 0 1 10-1.500A5 5 0 0 1 22 8c0 3.500-3 7-10 13z',
+  d:'M12 2L21 12L12 22L3 12z',
+  c:'M12 2.500a4.500 4.500 0 0 0-3.500 7.300A4.500 4.500 0 1 0 11 16.500L9 22H15L13 16.500A4.500 4.500 0 1 0 15.500 9.800 4.500 4.500 0 0 0 12 2.500z'};
+function cardSprite(){
+  if (document.getElementById('cardsprite')) return;
+  const d = document.createElement('div'); d.id = 'cardsprite'; d.setAttribute('aria-hidden', 'true');
+  d.innerHTML = `<svg width="0" height="0" style="position:absolute">${[...SUITS].map(k => `<symbol id="su-${k}" viewBox="0 0 24 24"><path d="${SUIT_P[k]}" fill="currentColor"/></symbol>`).join('')}</svg>`;
+  document.body.appendChild(d);
+}
+const rankLbl = r => r === 'T' ? '10' : r;
+function cardHtml(r, s, extra = '', style = ''){
+  const red = s === 'h' || s === 'd';
+  return `<span class="pk up ${red ? 'r' : 'k'} ${extra}" style="${style}" role="img" aria-label="${rankLbl(r)} de ${{s:'espadas',h:'copas',d:'ouros',c:'paus'}[s]}"><i class="pr">${rankLbl(r)}</i><svg class="ps"><use href="#su-${s}"/></svg><svg class="pb"><use href="#su-${s}"/></svg></span>`;
+}
+function cardsHtml(cards){
+  const parse = t => (t.match(/(10|[A2-9TJQK])([shdc])/g) || []).map(x => cardHtml(x.slice(0, -1) === '10' ? 'T' : x.slice(0, -1), x.slice(-1)));
+  return `<div class="hand" style="--cw:46px">${cards.hole ? `<div><small>Sua mão</small><div class="cards">${parse(cards.hole).join('')}</div></div>` : ''}${cards.board ? `<div><small>Mesa</small><div class="cards">${parse(cards.board).join('')}</div></div>` : ''}</div>`;
+}
+
+// ---------- Paciência (Klondike) ----------
+let SO = null, soTimer = null;
+const soColor = c => (c.s === 'h' || c.s === 'd') ? 'r' : 'k';
+const soRank = c => RANKS.indexOf(c.r) + 1;
+function soDeal(draw){
+  const deck = [];
+  for (const s of SUITS) for (const r of RANKS) deck.push({r, s, up:false});
+  shuffle(deck);
+  const tab = Array.from({length:7}, () => []);
+  for (let i = 0; i < 7; i++) for (let j = 0; j <= i; j++){ const c = deck.pop(); c.up = j === i; tab[i].push(c); }
+  return {stock:deck, waste:[], found:[[], [], [], []], tab, draw, moves:0, secs:0, hist:[], over:false, won:false, t0:Date.now()};
+}
+function soSave(){
+  if (!SO || SO.over){ S.solGame = null; save(); return; }
+  S.solGame = {stock:SO.stock, waste:SO.waste, found:SO.found, tab:SO.tab, draw:SO.draw, moves:SO.moves, secs:soSecs()};
+  save();
+}
+const soSecs = () => SO.secs + Math.round((Date.now() - SO.t0) / 1000);
+function soSnap(){ SO.hist.push(JSON.stringify({stock:SO.stock, waste:SO.waste, found:SO.found, tab:SO.tab, moves:SO.moves})); if (SO.hist.length > 300) SO.hist.shift(); }
+function soCanTab(c, col){
+  const p = SO.tab[col];
+  if (!p.length) return soRank(c) === 13;
+  const t = p[p.length - 1];
+  return t.up && soColor(t) !== soColor(c) && soRank(t) === soRank(c) + 1;
+}
+function soCanFound(c, f){
+  const p = SO.found[f];
+  if (!p.length) return soRank(c) === 1;
+  const t = p[p.length - 1];
+  return t.s === c.s && soRank(c) === soRank(t) + 1;
+}
+function soFoundFor(c){
+  for (let f = 0; f < 4; f++) if (SO.found[f].length && SO.found[f][0].s === c.s && soCanFound(c, f)) return f;
+  if (soRank(c) === 1) return SO.found.findIndex(p => !p.length);
+  return -1;
+}
+// origem: {z:'w'} | {z:'t', col, i} | {z:'f', f}
+function soCards(o){
+  if (o.z === 'w') return SO.waste.length ? [SO.waste[SO.waste.length - 1]] : [];
+  if (o.z === 'f'){ const p = SO.found[o.f]; return p.length ? [p[p.length - 1]] : []; }
+  return SO.tab[o.col].slice(o.i);
+}
+function soTake(o){
+  if (o.z === 'w') return [SO.waste.pop()];
+  if (o.z === 'f') return [SO.found[o.f].pop()];
+  return SO.tab[o.col].splice(o.i);
+}
+function soFlip(){ SO.tab.forEach(p => { if (p.length && !p[p.length - 1].up) p[p.length - 1].up = true; }); }
+function soMove(o, d){ // d: {z:'t', col} | {z:'f', f}
+  const cs = soCards(o); if (!cs.length || !cs[0].up) return false;
+  if (d.z === 'f'){ if (cs.length !== 1 || !soCanFound(cs[0], d.f)) return false; }
+  else { if (o.z === 't' && o.col === d.col) return false; if (!soCanTab(cs[0], d.col)) return false; }
+  soSnap();
+  const moved = soTake(o);
+  if (d.z === 'f') SO.found[d.f].push(...moved); else SO.tab[d.col].push(...moved);
+  soFlip(); SO.moves++; SO.hint = null;
+  soAfter(d.z === 'f' ? 'f' : 'm');
+  return true;
+}
+function soDraw(){
+  soSnap(); SO.hint = null;
+  if (SO.stock.length){ for (let i = 0; i < SO.draw && SO.stock.length; i++){ const c = SO.stock.pop(); c.up = true; SO.waste.push(c); } }
+  else if (SO.waste.length){ SO.stock = SO.waste.reverse(); SO.stock.forEach(c => c.up = false); SO.waste = []; }
+  else { SO.hist.pop(); return; }
+  SO.moves++; soAfter('d');
+}
+function soUndo(){
+  if (!SO || !SO.hist.length || SO.over) return;
+  const h = JSON.parse(SO.hist.pop()); Object.assign(SO, h); SO.hint = null; SO.say = 'Desfeito.';
+  soSave(); soDrawBoard();
+}
+function soAfter(kind){
+  if (S.sound){ try { if (kind === 'f') { tone(660, 880, .08, .18, 'sine'); } else tone(kind === 'd' ? 420 : 300, kind === 'd' ? 300 : 180, .06, .2, 'triangle'); } catch(e){} }
+  if (SO.found.every(p => p.length === 13)) return soWin();
+  soSave(); soDrawBoard();
+}
+function soSmart(o){
+  const cs = soCards(o); if (!cs.length || !cs[0].up) return false;
+  if (cs.length === 1){ const f = soFoundFor(cs[0]); if (f >= 0 && o.z !== 'f' && soMove(o, {z:'f', f})) return true; }
+  // prefere coluna com cartas; reis vão para coluna vazia só se não saírem do fundo de uma coluna
+  const cands = [];
+  for (let c = 0; c < 7; c++){ if (o.z === 't' && o.col === c) continue; if (soCanTab(cs[0], c)) cands.push(c); }
+  cands.sort((a, b) => (SO.tab[b].length ? 1 : 0) - (SO.tab[a].length ? 1 : 0));
+  for (const c of cands){
+    if (!SO.tab[c].length && o.z === 't' && o.i === 0) continue;
+    return soMove(o, {z:'t', col:c});
+  }
+  return false;
+}
+function soHint(){
+  if (!SO || SO.over) return;
+  const tops = [];
+  if (SO.waste.length) tops.push({z:'w'});
+  SO.tab.forEach((p, col) => { if (p.length) tops.push({z:'t', col, i:p.length - 1}); });
+  for (const o of tops){ const c = soCards(o)[0]; if (c.up){ const f = soFoundFor(c); if (f >= 0) return soShow(o, {z:'f', f}, 'Esta carta já pode ir para a fundação.'); } }
+  for (let col = 0; col < 7; col++){
+    const p = SO.tab[col]; const first = p.findIndex(c => c.up); if (first < 0) continue;
+    for (let i = first; i < p.length; i++){
+      const below = i > 0 ? p[i - 1] : null;
+      const flips = below && !below.up;
+      const kingOk = soRank(p[i]) === 13 && i > 0;
+      for (let d = 0; d < 7; d++){
+        if (d === col || !soCanTab(p[i], d)) continue;
+        if (SO.tab[d].length === 0 && !kingOk) continue;
+        if (flips || (SO.tab[d].length === 0 && kingOk)) return soShow({z:'t', col, i}, {z:'t', col:d}, flips ? 'Mova isso para virar uma carta escondida.' : 'Um rei pode ocupar a coluna vazia.');
+      }
+    }
+  }
+  if (SO.waste.length){ const c = SO.waste[SO.waste.length - 1]; for (let d = 0; d < 7; d++) if (soCanTab(c, d) && (SO.tab[d].length || soRank(c) === 13)) return soShow({z:'w'}, {z:'t', col:d}, 'A carta do descarte cabe aqui.'); }
+  for (let col = 0; col < 7; col++){
+    const p = SO.tab[col]; const first = p.findIndex(c => c.up); if (first < 0) continue;
+    for (let i = first; i < p.length; i++) for (let d = 0; d < 7; d++){
+      if (d === col || !SO.tab[d].length || !soCanTab(p[i], d)) continue;
+      if (i > first || (i > 0 && p[i - 1].up) ){ /* só vale se libera algo útil */
+        const under = p[i - 1]; if (under && under.up && soFoundFor(under) >= 0) return soShow({z:'t', col, i}, {z:'t', col:d}, 'Mover libera uma carta para a fundação.');
+      }
+    }
+  }
+  if (SO.stock.length || SO.waste.length) return soShow({z:'s'}, null, 'Sem jogadas boas agora. Compre do monte.');
+  SO.say = 'Não vejo mais jogadas. Talvez seja hora de desfazer ou de uma nova partida.'; soDrawBoard();
+}
+function soShow(o, d, msg){ SO.hint = {o, d}; SO.say = msg; soDrawBoard(); clearTimeout(SO.ht); SO.ht = setTimeout(() => { if (SO){ SO.hint = null; soDrawBoard(); } }, 2200); }
+function soWin(){
+  const t = soSecs(), st = (S.sol = S.sol || {played:0, won:0, best:{}});
+  const k = 'd' + SO.draw, b = st.best[k];
+  const rec = !b || t < b.t;
+  if (rec) st.best[k] = {t, m:SO.moves};
+  st.won++; SO.over = true; SO.won = true; S.solGame = null;
+  awardXp(SO.draw === 3 ? 8 : 5); save(); chime(true);
+  clearInterval(soTimer);
+  const mm = x => Math.floor(x / 60) + ':' + String(x % 60).padStart(2, '0');
+  app.innerHTML = `<div class="end">${mascot('cheer', 150)}<h1>Você ganhou!</h1>
+    <div class="endstats"><div><b>${mm(t)}</b><small>tempo</small></div><div><b>${SO.moves}</b><small>jogadas</small></div><div><b>+${SO.draw === 3 ? 8 : 5}</b><small>XP</small></div></div>
+    <p class="note">${rec ? 'Novo recorde neste modo!' : 'Seu recorde neste modo: ' + mm(b.t) + '.'}</p>
+    <div class="row" style="justify-content:center"><button class="btn" id="again">Jogar de novo</button><button class="btn ghost" id="cont">Voltar</button></div></div>`;
+  app.querySelector('#again').onclick = () => soStart(SO.draw, true);
+  app.querySelector('#cont').onclick = () => { SO = null; home(); };
+}
+function soAuto(){
+  if (!SO || SO.over) return;
+  const step = () => {
+    if (!SO || SO.over) return;
+    let moved = false;
+    const tops = SO.tab.map((p, col) => p.length ? {z:'t', col, i:p.length - 1} : null).filter(Boolean);
+    if (SO.waste.length) tops.push({z:'w'});
+    for (const o of tops){ const c = soCards(o)[0]; const f = soFoundFor(c); if (f >= 0){ soMove(o, {z:'f', f}); moved = true; break; } }
+    if (moved && SO && !SO.over) setTimeout(step, 110);
+  };
+  step();
+}
+function soStart(draw, fresh){
+  L = null; G = null; T = null; Z = null; F = null; cardSprite();
+  const sv = S.solGame;
+  if (!fresh && sv){ SO = Object.assign(soDeal(sv.draw), sv, {hist:[], over:false, t0:Date.now()}); }
+  else SO = soDeal(draw);
+  (S.sol = S.sol || {played:0, won:0, best:{}}); if (fresh || !sv) { S.sol.played++; } save();
+  SO.say = 'Toque numa carta para movê-la, ou arraste. Boa sorte!';
+  soRender();
+}
+function soRender(){
+  app.innerHTML = `<div class="lesson sol">
+    <div class="lhead"><button class="x" id="soquit" aria-label="Sair da Paciência">${I.x}</button><div class="gtitle">Paciência · ${SO.draw} ${SO.draw === 1 ? 'carta' : 'cartas'}</div><div class="sstat"><span id="sotime">0:00</span> · <span id="somoves">0</span> jog.</div></div>
+    <div class="stage">
+      <div class="prompt"><span>${mascot('idle', 44, true)}</span><div class="bubble q" id="sosay" aria-live="polite"></div></div>
+      <div class="sol-board" id="soboard"></div>
+      <div class="row gbtns" id="sobtns"><button class="btn ghost" id="soundo">Desfazer</button><button class="btn ghost" id="sohint">Dica</button><button class="btn ghost" id="sonew">Nova</button></div>
+    </div></div>`;
+  app.querySelector('#soquit').onclick = () => { soSave(); clearInterval(soTimer); SO = null; home(); };
+  app.querySelector('#soundo').onclick = soUndo;
+  app.querySelector('#sohint').onclick = soHint;
+  app.querySelector('#sonew').onclick = e => { const b = e.currentTarget; if (b.dataset.sure){ S.solGame = null; soStart(SO.draw, true); } else { b.dataset.sure = '1'; b.textContent = 'Abandonar?'; setTimeout(() => { if (b.isConnected){ delete b.dataset.sure; b.textContent = 'Nova'; } }, 3000); } };
+  clearInterval(soTimer);
+  soTimer = setInterval(() => { const el = document.getElementById('sotime'); if (!SO || SO.over || !el){ clearInterval(soTimer); return; } const t = soSecs(); el.textContent = Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); }, 1000);
+  soBind(); soDrawBoard();
+}
+function soGeom(el){
+  const W = el.clientWidth || 340, gap = Math.max(3, Math.round(W / 90)), cw = Math.floor((W - gap * 6) / 7), ch = Math.round(cw * 1.4);
+  return {W, gap, cw, ch, x:c => c * (cw + gap), tabY:ch + Math.round(ch * .28)};
+}
+function soDrawBoard(){
+  const el = document.getElementById('soboard'); if (!el || !SO) return;
+  const g = soGeom(el), {cw, ch} = g; el.style.setProperty('--cw', cw + 'px');
+  const dn = Math.round(ch * .17), up = Math.round(ch * .31);
+  const h = SO.hint, isSrc = (z, col, i) => h && h.o.z === z && (z === 'w' || (z === 't' && h.o.col === col && i >= h.o.i)), isDst = (z, k) => h && h.d && h.d.z === z && (z === 'f' ? h.d.f === k : h.d.col === k);
+  let html = '', maxB = 0;
+  const slot = (x, y, cls, inner = '', data = '') => `<div class="slot ${cls}" style="left:${x}px;top:${y}px" ${data}>${inner}</div>`;
+  html += slot(g.x(0), 0, `${isSrc('s') ? 'hl' : ''}`, SO.stock.length ? '' : (SO.waste.length ? '<b>↻</b>' : ''), 'data-z="s"');
+  if (SO.stock.length) html += `<span class="pk dn ${isSrc('s') ? 'hl' : ''}" style="left:${g.x(0)}px;top:0" data-z="s"></span>`;
+  const wv = SO.waste.slice(-(SO.draw === 3 ? 3 : 1)), off = Math.round(cw * .3);
+  wv.forEach((c, i) => { const top = i === wv.length - 1; html += cardHtml(c.r, c.s, `${top ? 'drag' : ''} ${top && isSrc('w') ? 'hl' : ''}`, `left:${g.x(1) + i * off}px;top:0`).replace('<span', `<span data-z="w" `); });
+  for (let f = 0; f < 4; f++){
+    const x = g.x(3 + f), p = SO.found[f];
+    html += slot(x, 0, isDst('f', f) ? 'hl' : '', p.length ? '' : '<b>A</b>', `data-z="f" data-f="${f}"`);
+    if (p.length){ const c = p[p.length - 1]; html += cardHtml(c.r, c.s, 'drag' + (isDst('f', f) ? ' hl' : ''), `left:${x}px;top:0`).replace('<span', `<span data-z="f" data-f="${f}" `); }
+  }
+  SO.tab.forEach((p, col) => {
+    const x = g.x(col); let y = g.tabY;
+    html += slot(x, y, isDst('t', col) ? 'hl' : '', '', `data-z="t" data-col="${col}"`);
+    p.forEach((c, i) => {
+      const hl = isSrc('t', col, i) ? ' hl' : '';
+      if (c.up) html += cardHtml(c.r, c.s, 'drag' + hl, `left:${x}px;top:${y}px`).replace('<span', `<span data-z="t" data-col="${col}" data-i="${i}" `);
+      else html += `<span class="pk dn" style="left:${x}px;top:${y}px" data-z="t" data-col="${col}"></span>`;
+      y += c.up ? up : dn;
+    });
+    maxB = Math.max(maxB, y - (p.length ? (p[p.length - 1].up ? up : dn) : 0) + ch);
+  });
+  el.style.height = Math.max(maxB, g.tabY + ch * 2.4) + 'px';
+  el.innerHTML = html;
+  document.getElementById('sosay').textContent = SO.say || '';
+  document.getElementById('somoves').textContent = SO.moves;
+  const un = document.getElementById('soundo'); if (un) un.disabled = !SO.hist.length;
+  // botão de finalizar
+  const btns = document.getElementById('sobtns'), auto = !SO.stock.length && !SO.waste.length && SO.tab.every(p => p.every(c => c.up)), ex = document.getElementById('soauto');
+  if (auto && !ex){ const b = document.createElement('button'); b.className = 'btn'; b.id = 'soauto'; b.textContent = 'Finalizar'; b.onclick = soAuto; btns.prepend(b); } else if (!auto && ex) ex.remove();
+}
+function soBind(){
+  const el = document.getElementById('soboard'); if (!el) return;
+  let st = null, swallow = false;
+  const zoneAt = (x, y) => {
+    const r = el.getBoundingClientRect(), g = soGeom(el), col = Math.floor((x - r.left) / (g.cw + g.gap)), yy = y - r.top;
+    if (col < 0 || col > 6) return null;
+    if (yy < g.tabY - 2) return col >= 3 ? {z:'f', f:col - 3} : null;
+    return {z:'t', col};
+  };
+  el.addEventListener('pointerdown', e => {
+    if (!SO || SO.over) return;
+    const t = e.target.closest('[data-z]'); if (!t) return;
+    const z = t.dataset.z;
+    if (z === 's'){ st = {z:'s', id:e.pointerId}; return; }
+    if (t.classList.contains('dn')) return;
+    const o = z === 't' ? {z, col:+t.dataset.col, i:+t.dataset.i} : z === 'f' ? {z, f:+t.dataset.f} : {z};
+    if (z === 't' && Number.isNaN(o.i)) return;
+    st = {o, x:e.clientX, y:e.clientY, id:e.pointerId, drag:false, node:t};
+  });
+  el.addEventListener('pointermove', e => {
+    if (!st || st.z === 's' || e.pointerId !== st.id) return;
+    if (!st.drag){
+      if (Math.hypot(e.clientX - st.x, e.clientY - st.y) < 7) return;
+      st.drag = true; try { el.setPointerCapture(e.pointerId); } catch(_) {}
+      const cs = soCards(st.o), nodes = [];
+      if (st.o.z === 't') el.querySelectorAll(`[data-z="t"][data-col="${st.o.col}"]`).forEach(n => { if (n.dataset.i !== undefined && +n.dataset.i >= st.o.i) nodes.push(n); });
+      else nodes.push(st.node);
+      const gh = document.createElement('div'); gh.className = 'sol-ghost'; gh.style.setProperty('--cw', getComputedStyle(el).getPropertyValue('--cw'));
+      const r0 = nodes[0].getBoundingClientRect(); st.dx = e.clientX - r0.left; st.dy = e.clientY - r0.top;
+      nodes.forEach(n => { const c = n.cloneNode(true); const r = n.getBoundingClientRect(); c.style.cssText = `position:absolute;left:0;top:${r.top - r0.top}px;margin:0`; gh.appendChild(c); n.style.opacity = '.25'; });
+      document.body.appendChild(gh); st.gh = gh; st.nodes = nodes;
+    }
+    st.gh.style.cssText += `;position:fixed;z-index:60;pointer-events:none;left:${e.clientX - st.dx}px;top:${e.clientY - st.dy}px`;
+  });
+  const end = e => {
+    if (!st || e.pointerId !== st.id) return;
+    const s = st; st = null;
+    if (s.z === 's'){ if (e.type === 'pointerup') soDraw(); return; }
+    if (s.drag){
+      s.gh.remove(); s.nodes.forEach(n => n.style.opacity = '');
+      swallow = true; setTimeout(() => { swallow = false; }, 0);
+      if (e.type === 'pointercancel') return;
+      const d = zoneAt(e.clientX, e.clientY);
+      if (!d || !soMove(s.o, d)){ SO.say = 'Essa carta não cabe aí.'; soDrawBoard(); }
+      return;
+    }
+    if (e.type === 'pointerup'){ if (!soSmart(s.o)){ SO.say = 'Sem lugar para essa carta. Tente arrastar.'; soDrawBoard(); } }
+  };
+  el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+  el.addEventListener('click', e => { if (swallow){ e.stopPropagation(); e.preventDefault(); } }, true);
+}
+function solCard(){
+  const st = S.sol || {played:0, won:0, best:{}}, d = (S.solDraw || 1), b = st.best['d' + d];
+  const mm = x => Math.floor(x / 60) + ':' + String(x % 60).padStart(2, '0');
+  return `<div class="play">
+    <div class="play-head">${mascot('idle', 56, true)}<div><h3>Paciência</h3>
+      <p>${st.played ? `${st.won} ${st.won === 1 ? 'vitória' : 'vitórias'} em ${st.played} partidas${b ? ' · recorde ' + mm(b.t) : ''}` : 'O clássico Klondike, com desfazer e dica.'}</p></div></div>
+    <div class="seg" role="group" aria-label="Cartas por compra"><button data-sd="1" aria-pressed="${d === 1}">Comprar 1</button><button data-sd="3" aria-pressed="${d === 3}">Comprar 3</button></div>
+    <div class="row">${S.solGame ? '<button class="btn" id="soresume">Continuar partida</button><button class="btn ghost" id="sonewg">Nova partida</button>' : '<button class="btn" id="sonewg">Jogar</button>'}</div>
+  </div>`;
+}
+function bindSolCard(body){
+  body.querySelectorAll('[data-sd]').forEach(b => b.onclick = () => { S.solDraw = +b.dataset.sd; save(); home(); });
+  const r = body.querySelector('#soresume'); if (r) r.onclick = () => soStart(S.solGame.draw, false);
+  body.querySelector('#sonewg').onclick = () => { if (S.solGame) S.solGame = null; soStart(S.solDraw || 1, true); };
+}
+const SOL_COURSE = {id:'sol', name:'Paciência', badge:'♥', sol:true, items:true, hello:'Vamos relaxar com uma partida de paciência?', units:[]};
+COURSES.push(POKER, SOL_COURSE);
 const SAMPLES = {
 en:`# Uma linha por item:  inglês = português
 # Palavras soltas viram exercícios de vocabulário,
@@ -1344,6 +1765,8 @@ const GREET = {
   dados:['Dados bons começam com uma boa pergunta.','Correlação não é causa!','Antes de analisar, limpe os dados.'],
   ia:['Prompt bom tem contexto, tarefa e formato.','Confira sempre os fatos que a IA te passa.','A IA é ótima tutora quando você tenta primeiro.'],
   mat:['Uma regra por vez, sem pressa.','Errou? Ótimo, agora a questão vai para a sua revisão.','Média, mediana e moda: o trio que o Enem adora.'],
+  poker:['Poker é matemática com blefe.','Pense em probabilidade, não em palpite.','Quem joga melhor decide melhor, não ganha sempre.'],
+  sol:['Uma partidinha para relaxar?','Vale desfazer, ninguém está vendo.','Reis nas colunas vazias!'],
   chess:['Xeque! Quer resolver uns problemas?','Pense duas vezes, jogue uma.','Procure sempre os xeques primeiro.'],
 };
 function homeLine(c){
@@ -1352,7 +1775,7 @@ function homeLine(c){
   if (S.lastDay === yesterday() && s > 0) return [`${s} ${s===1?'dia':'dias'} seguidos!`, 'Faça uma lição hoje para não perder a sequência.'];
   if (c.hello && !s) return ['Oi! Eu sou o Volipe.', c.hello];
   if (s > 0) return ['Bom te ver de novo!', `Faltam ${S.goal - dx} XP para a meta de hoje.`];
-  return ['Oi! Eu sou o Volipe, e aqui a gente fala macaquês.', c.chess ? 'Vamos treinar xadrez? Toque em uma unidade para começar.' : c.math ? 'Vamos de matemática para o Enem? Comece pela base: ordem das operações.' : `Vamos praticar ${c.name.toLowerCase()}? Toque em uma unidade para começar.`];
+  return ['Oi! Eu sou o Volipe, e aqui a gente fala macaquês.', c.chess ? 'Vamos treinar xadrez? Toque em uma unidade para começar.' : c.sol ? 'Toque em Jogar e boa partida!' : c.math ? 'Vamos de matemática para o Enem? Comece pela base: ordem das operações.' : `Vamos praticar ${c.name.toLowerCase()}? Toque em uma unidade para começar.`];
 }
 
 // ---------- geração de exercícios ----------
@@ -1361,8 +1784,8 @@ function distractors(c, exclude, side){
   return [...new Set(pool)].filter(w => !exclude.includes(w));
 }
 function mk(kind, c, unit, ref){
-  if (kind === 'quiz'){ const it = ref.item; return {kind, ref, prompt:it.q, answer:it.a, expl:it.e, code:it.code, letters:!!c.math, options:shuffle([it.a, ...it.o])}; }
-  if (kind === 'num'){ const it = ref.item; return {kind, ref, prompt:it.q, code:it.code, answer:it.n, expl:it.e}; }
+  if (kind === 'quiz'){ const it = ref.item; return {kind, ref, cards:it.cards, prompt:it.q, answer:it.a, expl:it.e, code:it.code, letters:!!c.math, options:shuffle([it.a, ...it.o])}; }
+  if (kind === 'num'){ const it = ref.item; return {kind, ref, cards:it.cards, prompt:it.q, code:it.code, answer:it.n, expl:it.e}; }
   if (kind === 'order'){ const it = ref.item; return {kind, ref, prompt:it.q, lines:it.lines, mono:!!it.mono, expl:it.e, bank:shuffle(it.lines)}; }
   if (kind === 'board'){ const it = ref.item; return {kind, ref, ...it}; }
   if (kind === 'pick' || kind === 'pickpt'){
@@ -1525,7 +1948,7 @@ function renderSongs(el, c){
 
 function home(){
   document.documentElement.dataset.course = S.course;
-  L = null;
+  L = null; SO = null; clearInterval(soTimer); cardSprite();
   const c = course(), cs = CS();
   if (c.items && tab === 'custom') tab = 'path';
   const g = Math.min(100, Math.round(dayXp()/S.goal*100));
@@ -1559,7 +1982,7 @@ function home(){
       ${goalCard(g)}
       ${noChess ? '<p class="note" style="margin-top:12px">As regras do xadrez não carregaram. Verifique a conexão e abra a página de novo.</p>' : ''}
       ${nMist && !noChess ? `<button class="review" id="rev">Revisar erros (${nMist} ${nMist>1?'itens':'item'})</button>` : ''}
-      ${c.chess && !noChess ? pzCard() + playCard() : ''}${!c.chess ? fcCard(c) : ''}${c.id === 'en' ? `<button class="review" id="wnew" style="background:var(--ac-soft);color:var(--fg)">Palavra nova do dia · caderno com ${cs.notebook.length}</button>` : ''}${c.tts && !c.items ? talkCard(c) : ''}
+      ${c.chess && !noChess ? pzCard() + playCard() : ''}${c.sol ? solCard() : ''}${!c.chess && !c.sol ? fcCard(c) : ''}${c.id === 'en' ? `<button class="review" id="wnew" style="background:var(--ac-soft);color:var(--fg)">Palavra nova do dia · caderno com ${cs.notebook.length}</button>` : ''}${c.tts && !c.items ? talkCard(c) : ''}
       <div class="path">${unitsOf(c).map((u,ix) => {
         const done = (cs.units[u.id]||0), full = done >= LESSONS_PER_UNIT;
         const empty = u.custom && (u.words.length + u.sents.length) < 3;
@@ -1578,7 +2001,8 @@ function home(){
     const r = body.querySelector('#rev'); if (r) r.onclick = () => start({id:'review', title:'Revisão'}, buildReview(c));
     if (c.chess && !noChess){ bindPzCard(body); bindPlayCard(body); }
     if (c.tts && !c.items) bindTalkCard(body, c);
-    if (!c.chess) bindFcCard(body, c);
+    if (c.sol) bindSolCard(body);
+    if (!c.chess && !c.sol) bindFcCard(body, c);
     const wn = body.querySelector('#wnew'); if (wn) wn.onclick = () => { tab = 'custom'; ctab = 'caderno'; WD = null; home(); window.scrollTo(0,0); };
     let gi = 0, mt = null;
     body.querySelector('#mascot').onclick = e => {
@@ -1586,7 +2010,7 @@ function home(){
       const btn = e.currentTarget;
       btn.innerHTML = mascot(gi % 3 ? 'happy' : 'cheer', 92);
       body.querySelector('#say').innerHTML = `<span class="${c.cjk?'zh':''}">${esc(show(line, c))}</span><small>Toque no Volipe de novo para outra frase.</small>`;
-      if (!c.chess) speak(line);
+      if (!c.chess && !c.sol && !c.items) speak(line);
       chime(true);
       clearTimeout(mt); mt = setTimeout(() => { btn.innerHTML = mascot('idle', 92); }, 1600);
     };
@@ -1684,10 +2108,10 @@ function renderEx(){
       <div class="bubble ${ex.kind==='pick'?zh:''}">${esc(ex.prompt)}${ex.kind==='pick' && ex.py ? `<span class="py">${esc(ex.py)}</span>` : ''}</div></div>
       <div class="opts">${ex.options.map((o,i)=>`<button class="opt ${ex.kind==='pickpt'?zh:''}" data-o="${i}" aria-pressed="false">${ex.kind==='pickpt' ? tileHTML(o, c, true) : esc(o)}</button>`).join('')}</div>`;
   } else if (ex.kind === 'quiz'){
-    body = `${c.chess ? '' : '<div class="prompt">'}<div class="bubble q">${esc(ex.prompt)}</div>${c.chess ? '' : '</div>'}${ex.code ? `<pre class="code">${esc(ex.code)}</pre>` : ''}
+    body = `${c.chess ? '' : '<div class="prompt">'}<div class="bubble q">${esc(ex.prompt)}</div>${c.chess ? '' : '</div>'}${ex.cards ? cardsHtml(ex.cards) : ''}${ex.code ? `<pre class="code">${esc(ex.code)}</pre>` : ''}
       <div class="opts">${ex.options.map((o,i)=>`<button class="opt" data-o="${i}" aria-pressed="false">${ex.letters ? `<span class="let">${'ABCDE'[i]}</span>` : ''}${esc(o)}</button>`).join('')}</div>`;
   } else if (ex.kind === 'num'){
-    body = `<div class="prompt"><div class="bubble q">${esc(ex.prompt)}</div></div>${ex.code ? `<pre class="code">${esc(ex.code)}</pre>` : ''}
+    body = `<div class="prompt"><div class="bubble q">${esc(ex.prompt)}</div></div>${ex.cards ? cardsHtml(ex.cards) : ''}${ex.code ? `<pre class="code">${esc(ex.code)}</pre>` : ''}
       <input class="numbox" id="typed" inputmode="decimal" autocomplete="off" placeholder="Sua resposta" aria-label="Sua resposta">
       <p class="note" style="margin:0">Escreva só o número. Vale vírgula (2,5) e fração (5/6).</p>`;
   } else if (ex.kind === 'order'){
@@ -3169,7 +3593,7 @@ document.addEventListener('keydown', e => {
   if (!L || e.key !== 'Enter' || e.target.tagName === 'TEXTAREA') return;
   const go = document.getElementById('go'); if (go && !go.disabled && document.activeElement !== go){ e.preventDefault(); go.click(); }
 });
-if (hasTTS) try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => { if (!L && !G && !Z) home(); }; } catch(e) {}
+if (hasTTS) try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => { if (!L && !G && !Z && !SO) home(); }; } catch(e) {}
 home();
 </script>
 

@@ -28,3 +28,4 @@ A conversa com o Volipe e o "Explicar meu erro" usam o Claude da conta de quem e
 
 O progresso fica salvo só no navegador do aparelho. Para levar o progresso para outro aparelho, use Ajustes → "Copiar meu progresso".
 - Caderno de palavras (com sorteio de palavra nova no inglês, vira flashcards e aula) e Aula Música: você cola a letra e a tradução, o app cria a aula. Tudo fica só no aparelho.
+- Curso de Poker (Texas Hold'em, 9 unidades com mãos desenhadas, outs, pot odds e jogo responsável) e Paciência (Klondike com arrastar, desfazer, dica e recordes).
