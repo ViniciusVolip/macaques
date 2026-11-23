@@ -1209,9 +1209,9 @@ let SO = null, soTimer = null;
 const soColor = c => (c.s === 'h' || c.s === 'd') ? 'r' : 'k';
 const soRank = c => RANKS.indexOf(c.r) + 1;
 function soDeal(draw){
-  const deck = [];
+  let deck = [];
   for (const s of SUITS) for (const r of RANKS) deck.push({r, s, up:false});
-  shuffle(deck);
+  deck = shuffle(deck);
   const tab = Array.from({length:7}, () => []);
   for (let i = 0; i < 7; i++) for (let j = 0; j <= i; j++){ const c = deck.pop(); c.up = j === i; tab[i].push(c); }
   return {stock:deck, waste:[], found:[[], [], [], []], tab, draw, moves:0, secs:0, hist:[], over:false, won:false, t0:Date.now()};
@@ -1357,7 +1357,7 @@ function soAuto(){
 function soStart(draw, fresh){
   L = null; G = null; T = null; Z = null; F = null; cardSprite();
   const sv = S.solGame;
-  if (!fresh && sv){ SO = Object.assign(soDeal(sv.draw), sv, {hist:[], over:false, t0:Date.now()}); }
+  if (!fresh && sv){ SO = Object.assign(soDeal(sv.draw), sv, {hist:[], over:false, t0:Date.now(), resumed:true}); }
   else SO = soDeal(draw);
   (S.sol = S.sol || {played:0, won:0, best:{}}); if (fresh || !sv) { S.sol.played++; } save();
   SO.say = 'Toque numa carta para movê-la, ou arraste. Boa sorte!';
@@ -1377,7 +1377,7 @@ function soRender(){
   app.querySelector('#sonew').onclick = e => { const b = e.currentTarget; if (b.dataset.sure){ S.solGame = null; soStart(SO.draw, true); } else { b.dataset.sure = '1'; b.textContent = 'Abandonar?'; setTimeout(() => { if (b.isConnected){ delete b.dataset.sure; b.textContent = 'Nova'; } }, 3000); } };
   clearInterval(soTimer);
   soTimer = setInterval(() => { const el = document.getElementById('sotime'); if (!SO || SO.over || !el){ clearInterval(soTimer); return; } const t = soSecs(); el.textContent = Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); }, 1000);
-  soBind(); soDrawBoard();
+  soBind(); SO.dealing = !SO.resumed; soDrawBoard();
 }
 function soGeom(el){
   const W = el.clientWidth || 340, gap = Math.max(3, Math.round(W / 90)), cw = Math.floor((W - gap * 6) / 7), ch = Math.round(cw * 1.4);
@@ -1388,34 +1388,59 @@ function soDrawBoard(){
   const g = soGeom(el), {cw, ch} = g; el.style.setProperty('--cw', cw + 'px');
   const dn = Math.round(ch * .17), up = Math.round(ch * .31);
   const h = SO.hint, isSrc = (z, col, i) => h && h.o.z === z && (z === 'w' || (z === 't' && h.o.col === col && i >= h.o.i)), isDst = (z, k) => h && h.d && h.d.z === z && (z === 'f' ? h.d.f === k : h.d.col === k);
+  const pos = {}, key = c => c.r + c.s, at = (c, x, y) => { pos[key(c)] = [x, y]; };
   let html = '', maxB = 0;
   const slot = (x, y, cls, inner = '', data = '') => `<div class="slot ${cls}" style="left:${x}px;top:${y}px" ${data}>${inner}</div>`;
   html += slot(g.x(0), 0, `${isSrc('s') ? 'hl' : ''}`, SO.stock.length ? '' : (SO.waste.length ? '<b>↻</b>' : ''), 'data-z="s"');
+  SO.stock.forEach(c => at(c, g.x(0), 0));
   if (SO.stock.length) html += `<span class="pk dn ${isSrc('s') ? 'hl' : ''}" style="left:${g.x(0)}px;top:0" data-z="s"></span>`;
-  const wv = SO.waste.slice(-(SO.draw === 3 ? 3 : 1)), off = Math.round(cw * .3);
-  wv.forEach((c, i) => { const top = i === wv.length - 1; html += cardHtml(c.r, c.s, `${top ? 'drag' : ''} ${top && isSrc('w') ? 'hl' : ''}`, `left:${g.x(1) + i * off}px;top:0`).replace('<span', `<span data-z="w" `); });
+  const nv = SO.draw === 3 ? 3 : 1, wv = SO.waste.slice(-nv), off = Math.round(cw * .3);
+  SO.waste.forEach(c => at(c, g.x(1), 0));
+  wv.forEach((c, i) => { const top = i === wv.length - 1, x = g.x(1) + i * off; at(c, x, 0); html += cardHtml(c.r, c.s, `${top ? 'drag' : ''} ${top && isSrc('w') ? 'hl' : ''}`, `left:${x}px;top:0`).replace('<span', `<span data-id="${key(c)}" data-z="w" `); });
   for (let f = 0; f < 4; f++){
     const x = g.x(3 + f), p = SO.found[f];
     html += slot(x, 0, isDst('f', f) ? 'hl' : '', p.length ? '' : '<b>A</b>', `data-z="f" data-f="${f}"`);
-    if (p.length){ const c = p[p.length - 1]; html += cardHtml(c.r, c.s, 'drag' + (isDst('f', f) ? ' hl' : ''), `left:${x}px;top:0`).replace('<span', `<span data-z="f" data-f="${f}" `); }
+    p.forEach(c => at(c, x, 0));
+    if (p.length){ const c = p[p.length - 1]; html += cardHtml(c.r, c.s, 'drag' + (isDst('f', f) ? ' hl' : ''), `left:${x}px;top:0`).replace('<span', `<span data-id="${key(c)}" data-z="f" data-f="${f}" `); }
   }
   SO.tab.forEach((p, col) => {
     const x = g.x(col); let y = g.tabY;
     html += slot(x, y, isDst('t', col) ? 'hl' : '', '', `data-z="t" data-col="${col}"`);
     p.forEach((c, i) => {
       const hl = isSrc('t', col, i) ? ' hl' : '';
-      if (c.up) html += cardHtml(c.r, c.s, 'drag' + hl, `left:${x}px;top:${y}px`).replace('<span', `<span data-z="t" data-col="${col}" data-i="${i}" `);
-      else html += `<span class="pk dn" style="left:${x}px;top:${y}px" data-z="t" data-col="${col}"></span>`;
+      at(c, x, y);
+      if (c.up) html += cardHtml(c.r, c.s, 'drag' + hl, `left:${x}px;top:${y}px`).replace('<span', `<span data-id="${key(c)}" data-z="t" data-col="${col}" data-i="${i}" `);
+      else html += `<span class="pk dn" style="left:${x}px;top:${y}px" data-id="${key(c)}" data-z="t" data-col="${col}"></span>`;
       y += c.up ? up : dn;
     });
     maxB = Math.max(maxB, y - (p.length ? (p[p.length - 1].up ? up : dn) : 0) + ch);
   });
   el.style.height = Math.max(maxB, g.tabY + ch * 2.4) + 'px';
   el.innerHTML = html;
+  // animação: cada carta desliza da posição anterior (ou de onde foi solta) até a nova
+  const prev = SO.prev, drop = SO.drop, dealing = SO.dealing;
+  if ((SO.pcw === cw || dealing) && (prev || dealing) && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+    let n = 0; const moving = [];
+    el.querySelectorAll('[data-id]').forEach(node => {
+      const id = node.dataset.id, to = pos[id];
+      const from = (drop && drop[id]) || (dealing ? [g.x(0), 0] : prev && prev[id]);
+      if (!from || !to || (Math.abs(from[0] - to[0]) < 1 && Math.abs(from[1] - to[1]) < 1)) return;
+      node.style.transition = 'none'; node.style.transform = `translate(${from[0] - to[0]}px,${from[1] - to[1]}px)`; node.style.zIndex = 20 + (++n);
+      moving.push([node, dealing ? n * 22 : 0]);
+    });
+    if (moving.length){
+      void el.offsetWidth;
+      moving.forEach(([node, delay]) => {
+        node.style.transition = `transform ${dealing ? 320 : 230}ms cubic-bezier(.22,.8,.3,1) ${delay}ms`; node.style.transform = '';
+        const done = () => { node.style.transition = ''; node.style.zIndex = ''; node.removeEventListener('transitionend', done); };
+        node.addEventListener('transitionend', done);
+      });
+    }
+  }
+  SO.prev = pos; SO.pcw = cw; SO.drop = null; SO.dealing = false;
   document.getElementById('sosay').textContent = SO.say || '';
   document.getElementById('somoves').textContent = SO.moves;
   const un = document.getElementById('soundo'); if (un) un.disabled = !SO.hist.length;
-  // botão de finalizar
   const btns = document.getElementById('sobtns'), auto = !SO.stock.length && !SO.waste.length && SO.tab.every(p => p.every(c => c.up)), ex = document.getElementById('soauto');
   if (auto && !ex){ const b = document.createElement('button'); b.className = 'btn'; b.id = 'soauto'; b.textContent = 'Finalizar'; b.onclick = soAuto; btns.prepend(b); } else if (!auto && ex) ex.remove();
 }
@@ -1458,6 +1483,7 @@ function soBind(){
     const s = st; st = null;
     if (s.z === 's'){ if (e.type === 'pointerup') soDraw(); return; }
     if (s.drag){
+      const gr = s.gh.getBoundingClientRect(), br = el.getBoundingClientRect(); SO.drop = {}; s.nodes.forEach(n => { const cr = n.dataset.id; const nr = s.gh.querySelector(`[data-id="${cr}"]`); const rr = nr ? nr.getBoundingClientRect() : gr; SO.drop[cr] = [rr.left - br.left, rr.top - br.top]; });
       s.gh.remove(); s.nodes.forEach(n => n.style.opacity = '');
       swallow = true; setTimeout(() => { swallow = false; }, 0);
       if (e.type === 'pointercancel') return;
