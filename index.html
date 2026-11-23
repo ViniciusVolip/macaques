@@ -1496,7 +1496,13 @@ function soBind(){
   el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
   el.addEventListener('click', e => { if (swallow){ e.stopPropagation(); e.preventDefault(); } }, true);
 }
+function soPurgeOld(){
+  // partidas salvas antes da correção do embaralhamento começam com o monte em ordem (A♠ 2♠ 3♠ 4♠ 5♠...)
+  const g = S.solGame; if (!g || !g.stock) return;
+  if (g.stock.slice(0, 5).map(c => c.r + c.s).join('') === 'AS2S3S4S5S'.toLowerCase().replace(/(.)s/g, '$1s') || g.stock.slice(0, 5).map(c => c.r).join('') === 'A2345') { S.solGame = null; save(); }
+}
 function solCard(){
+  soPurgeOld();
   const st = S.sol || {played:0, won:0, best:{}}, d = (S.solDraw || 1), b = st.best['d' + d];
   const mm = x => Math.floor(x / 60) + ':' + String(x % 60).padStart(2, '0');
   return `<div class="play">
