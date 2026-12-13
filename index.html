@@ -154,6 +154,20 @@ button:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-vis
 .endstats b{font:800 22px var(--display)}.endstats small{color:var(--muted)}
 .sol .gbtns{justify-content:center}
 .sol .gbtns .btn:disabled{opacity:.45}
+
+.mc{display:grid;gap:14px;padding:6px 0}
+.mc .mcard{background:var(--surface);border:1px solid var(--line);border-radius:26px;padding:22px 18px;display:grid;gap:12px;text-align:center;box-shadow:var(--shadow)}
+.mc .mq{font:800 34px var(--display);letter-spacing:.2px}
+.mc .mq small{font:700 18px var(--body);color:var(--muted)}
+.mc .mst{opacity:0;transform:translateY(8px);transition:opacity .35s,transform .35s;font:800 28px var(--display);min-height:34px}
+.mc .mst.on{opacity:1;transform:none}
+.mc .mst small{display:block;font:700 12px var(--body);letter-spacing:.8px;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.mc .mst .big{color:var(--ac-deep)}
+.mc s.cut{text-decoration:none;position:relative;color:var(--muted)}
+.mc s.cut::after{content:"";position:absolute;left:-3px;right:-3px;top:52%;height:3px;border-radius:2px;background:#D4506A}
+.mc .dots{display:flex;gap:6px;justify-content:center}
+.mc .dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.mc .dots i.on{background:var(--ac)}
 .seg.sub{margin-bottom:12px}
 .wcard{display:grid;gap:8px;padding:16px;border-radius:22px;background:var(--ac-soft);border:1px solid var(--line);margin-bottom:12px}
 .wcard .ww{font:800 28px var(--display)}
@@ -621,6 +635,24 @@ const COURSES = [
   {q:'Um valor aumentou de R$ 50 para R$ 65. Qual foi o aumento percentual? Escreva só o número.', n:'30', e:'O aumento foi 65 − 50 = 15. Em relação ao valor inicial: 15 ÷ 50 = 0,3 = 30%.'},
   {q:'Com 30% de desconto, um produto sai por R$ 140. Qual era o preço original?', a:'R$ 200', o:['R$ 182','R$ 170','R$ 210','R$ 98'], e:'Com 30% de desconto você paga 70% do preço. Então 0,7 × P = 140 e P = 140 ÷ 0,7 = 200. Somar 30% de 140 dá 182, que é o erro mais comum.'},
   {q:'0,5% é igual a:', a:'0,005', o:['0,05','0,5','5','0,0005'], e:'Para tirar o símbolo de %, divida por 100: 0,5 ÷ 100 = 0,005.'}]},
+ {id:'m5b', title:'Porcentagem de cabeça', desc:'O macete de cortar zeros e andar a vírgula', macete:true, items:[
+  {q:'Em 5% de 300, quantos zeros você corta?', a:'2', o:['0','1','3'], e:'Corte até 2 zeros no total. O 300 tem dois no final: 5% de 3 00 vira 5 × 3 = 15, sem zero faltando.'},
+  {q:'Calcule 20% de 40.', n:'8', e:'Um zero de cada lado: 2 × 4 = 8. Cortou 2 zeros, então a vírgula não anda.'},
+  {q:'Calcule 4% de 50.', n:'2', e:'Corta 1 zero do 50: 4 × 5 = 20. Faltou 1 zero, então anda 1 casa: 2,0 = 2.'},
+  {q:'Calcule 5% de 30.', n:'1,5', e:'Corta 1 zero: 5 × 3 = 15. Falta 1 zero, anda 1 casa: 1,5.'},
+  {q:'Calcule 2% de 134.', n:'2,68', e:'Nenhum zero para cortar: 2 × 134 = 268. Faltam 2 zeros, anda 2 casas: 2,68.'},
+  {q:'Em 2% de 134 deu 268. O que fazer agora?', a:'Andar 2 casas para a esquerda: 2,68', o:['Deixar 268','Andar 1 casa: 26,8','Somar 2 com 134'], e:'Como nenhum zero foi cortado, faltam os 2 zeros da divisão por 100. Cada zero que falta é uma casa que a vírgula anda.'},
+  {q:'Calcule 50% de 80.', n:'40', e:'Corta 2 zeros (um de cada): 5 × 8 = 40.'},
+  {q:'Calcule 30% de 60.', n:'18', e:'3 × 6 = 18, com 2 zeros cortados.'},
+  {q:'Calcule 10% de 250.', n:'25', e:'Corta 1 zero do 10 e 1 do 250: 1 × 25 = 25.'},
+  {q:'Calcule 15% de 60.', n:'9', e:'Corta 1 zero do 60: 15 × 6 = 90. Falta 1 zero, anda 1 casa: 9,0 = 9.'},
+  {q:'Calcule 25% de 80.', n:'20', e:'Corta 1 zero: 25 × 8 = 200. Falta 1 zero, anda 1 casa: 20,0 = 20.'},
+  {q:'Calcule 8% de 250.', n:'20', e:'Corta 1 zero do 250: 8 × 25 = 200. Falta 1 zero, anda 1 casa: 20.'},
+  {q:'Calcule 40% de 150.', n:'60', e:'Corta 1 zero do 40 e 1 do 150: 4 × 15 = 60.'},
+  {q:'Calcule 3% de 200.', n:'6', e:'Corta os 2 zeros do 200: 3 × 2 = 6.'},
+  {q:'Um produto de R$ 200 tem 15% de desconto. De quantos reais é o desconto?', n:'30', e:'Corta 2 zeros do 200: 15 × 2 = 30.'},
+  {q:'Esse produto de R$ 200 custa quanto depois do desconto de R$ 30?', n:'170', e:'200 − 30 = 170.'},
+  {q:'Por que o macete funciona?', a:'x% de n é x × n ÷ 100, e cortar zeros é dividir por 10 várias vezes', o:['Porque a porcentagem sempre dá número inteiro','Porque os zeros não valem nada','Porque 100 é igual a 10'], e:'Dividir por 100 é cortar dois zeros ou andar a vírgula duas casas. O macete só reparte esse trabalho.'}]},
  {id:'m6', title:'Estatística', desc:'Média, mediana, moda e gráficos', items:[
   {q:'Qual é a média de 4, 7, 8 e 9?', n:'7', e:'Some tudo: 4 + 7 + 8 + 9 = 28. Divida pela quantidade de valores: 28 ÷ 4 = 7.'},
   {q:'Qual é a mediana de 3, 9, 4, 7, 5?', n:'5', e:'Coloque em ordem: 3, 4, 5, 7, 9. O valor do meio é 5.'},
@@ -2114,8 +2146,49 @@ function home(){
   }
 }
 
+
+// ---------- macete de porcentagem (explicação animada antes da lição) ----------
+const MAC_EX = [[20, 40], [4, 50], [5, 30], [2, 134]];
+function macSteps(x, n){
+  const tz = v => { let k = 0; while (v >= 10 && v % 10 === 0){ v /= 10; k++; } return k; };
+  const cx = Math.min(tz(x), 2), cn = Math.min(tz(n), 2 - cx), xs = x / 10 ** cx, ns = n / 10 ** cn;
+  const fx = String(x), fn = String(n);
+  const cutStr = (str, k) => k ? `${str.slice(0, -k)}<s class="cut">${str.slice(-k)}</s>` : str;
+  const p = xs * ns, sh = 2 - cx - cn, res = p / 10 ** sh;
+  const fmt = v => String(Math.round(v * 100) / 100).replace('.', ',');
+  const total = cx + cn;
+  return {
+    head: `${cutStr(fx, cx)}<small> % de </small>${cutStr(fn, cn)}`,
+    cut: total ? `Corte ${total === 1 ? '1 zero' : total + ' zeros'}` : 'Nenhum zero para cortar',
+    mul: `${xs} × ${ns}`, prod: `= ${p}`,
+    shift: sh ? `Faltou${sh > 1 ? 'ram' : ''} ${sh} zero${sh > 1 ? 's' : ''}: ande ${sh} casa${sh > 1 ? 's' : ''}` : 'Cortou os 2 zeros: pronto',
+    res: fmt(res), say: total === 2 ? 'Dois zeros cortados, nada a ajustar.' : total ? 'Cortou um só, falta um: a vírgula anda uma casa.' : 'Sem zeros, a vírgula anda duas casas.'
+  };
+}
+function renderMacete(unit, queue){
+  let ei = 0, si = 0;
+  const go = () => { unit._seen = true; start(unit, queue); };
+  const draw = () => {
+    const [x, n] = MAC_EX[ei], m = macSteps(x, n), steps = [
+      `<small>Passo 1</small>${m.cut}`, `<small>Passo 2</small>${m.mul}<br>${m.prod}`, `<small>Passo 3</small>${m.shift}`, `<small>Resultado</small><span class="big">${x}% de ${n} = ${m.res}</span>`];
+    app.innerHTML = `<div class="lesson"><div class="lhead"><button class="x" id="mskip" aria-label="Pular o macete">${I.x}</button><div class="gtitle">Macete · ${esc(unit.title)}</div></div>
+      <div class="stage"><div class="prompt"><span>${mascot(si >= 4 ? 'cheer' : 'think', 52, true)}</span><div class="bubble q">${si === 0 ? 'Quer fazer qualquer porcentagem de cabeça? Corte até 2 zeros, multiplique e ande a vírgula.' : si >= 4 ? 'Viu? Dá para fazer sem calculadora.' : m.say}</div></div>
+      <div class="mc"><div class="mcard"><div class="mq">${m.head}</div>${steps.map((t, i) => `<div class="mst ${i < si ? 'on' : ''}" data-i="${i}">${t}</div>`).join('')}</div>
+      <div class="dots">${MAC_EX.map((_, i) => `<i class="${i === ei ? 'on' : ''}"></i>`).join('')}</div></div>
+      <div class="row gbtns" style="justify-content:center"><button class="btn" id="mnext">${si < 4 ? 'Próximo passo' : ei < MAC_EX.length - 1 ? 'Próximo exemplo' : 'Praticar'}</button></div></div></div>`;
+    app.querySelector('#mskip').onclick = go;
+    app.querySelector('#mnext').onclick = () => {
+      if (si < 4){ si++; if (S.sound){ try { tone(500 + si * 90, 600 + si * 90, .06, .15, 'sine'); } catch(e){} } draw(); }
+      else if (ei < MAC_EX.length - 1){ ei++; si = 0; draw(); }
+      else go();
+    };
+  };
+  draw();
+}
+
 function start(unit, queue){
   if (!queue.length){ home(); return; }
+  if (unit.macete && !unit._seen){ renderMacete(unit, queue); return; }
   L = {c:course(), unit, queue, total:queue.length, pos:0, correct:0, wrongOnce:new Set(), firstTry:0, startedAt:Date.now(), state:'answer'};
   renderEx();
 }
